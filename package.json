@@ -9,6 +9,7 @@
     "@remotion/cli": "4.0.434",
     "@remotion/fonts": "^4.0.434",
     "@remotion/tailwind-v4": "4.0.434",
+    "cross-env": "^10.1.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "remotion": "4.0.434",
@@ -24,7 +25,7 @@
   },
   "scripts": {
     "dev": "remotion studio",
-    "build": "remotion bundle",
+    "build": "cross-env NODE_OPTIONS=--openssl-legacy-provider remotion bundle",
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc"
   },
