@@ -1,6 +1,12 @@
 import "./index.css";
-import { Composition } from "remotion";
+import { Composition, staticFile } from "remotion";
 import { MyComposition } from "./Composition";
+import { loadFont } from "@remotion/fonts";
+
+loadFont({
+  family: "CoralPixels",
+  url: staticFile("CoralPixels-Regular.ttf"),
+});
 
 export const RemotionRoot: React.FC = () => {
   return (
