@@ -50,13 +50,13 @@ export const MyComposition = () => {
     extrapolateRight: "clamp",
     extrapolateLeft: "clamp",
   });
-  const text4Opacity = interpolate(frame, [1100, 1150], [0, 1], {
+  const text4Opacity = interpolate(frame, [1190, 1240], [0, 1], {
     extrapolateRight: "clamp",
     extrapolateLeft: "clamp",
   });
 
   // Moon Glow for text 4
-  const moonGlow = interpolate(frame, [1100, 1200], [0, 25], {
+  const moonGlow = interpolate(frame, [1190, 1290], [0, 25], {
     extrapolateRight: "clamp",
     extrapolateLeft: "clamp",
   });
@@ -84,6 +84,31 @@ export const MyComposition = () => {
         alignItems: "center",
       }}
     >
+      {/* Moon */}
+      {frame > 650 && (
+        <Img
+          src={staticFile("luna.png")}
+          style={{
+            position: "absolute",
+            width: 250,
+            height: 250,
+            top: interpolate(frame, [650, 950], [150, 50], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+            left: "50%",
+            transform: "translateX(-50%)",
+            opacity: interpolate(frame, [650, 850], [0, 1], {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+            }),
+            zIndex: 0,
+            objectFit: "contain",
+            filter: `drop-shadow(0 0 ${interpolate(frame, [650, 950], [0, 40], { extrapolateRight: "clamp" })}px rgba(255, 255, 255, 0.4))`,
+          }}
+        />
+      )}
+
       <div
         style={{
           position: "absolute",
@@ -135,7 +160,8 @@ export const MyComposition = () => {
           <div
             style={{
               position: "absolute",
-              fontFamily: "CoralPixels",
+              fontFamily: '"Comic Sans MS", "Comic Sans", cursive',
+              fontWeight: "bold",
               fontSize: 60,
               opacity: text2Opacity,
               display: "flex",
@@ -174,14 +200,14 @@ export const MyComposition = () => {
           <div
             style={{
               position: "absolute",
-              fontFamily: "CoralPixels",
+              fontFamily: "system-ui, sans-serif",
+              fontWeight: "bold",
               fontSize: 50,
               opacity: text3Opacity,
               display: "flex",
               flexDirection: "row",
               whiteSpace: "nowrap",
               color: "#e2e8f0",
-              fontWeight: "normal",
             }}
           >
             {textMiss.map((char, i) => {
@@ -193,7 +219,6 @@ export const MyComposition = () => {
                     transform: `translateY(${letterY}px)`,
                     display: "inline-block",
                     whiteSpace: "pre",
-                    WebkitTextStroke: "1px #111", // Add stroke here too
                     textShadow: "1px 1px 4px rgba(0,0,0,0.8)"
                   }}
                 >
@@ -205,11 +230,13 @@ export const MyComposition = () => {
         )}
 
         {/* New Text 3 (Buenas Noches + Heart) */}
-        {frame > 1080 && (
+        {frame > 1170 && (
           <div
             style={{
               position: "absolute",
-              fontFamily: "CoralPixels",
+              fontFamily: '"SourceSans3", system-ui, sans-serif',
+              fontWeight: 400,
+              fontStyle: "italic",
               fontSize: 80,
               opacity: text4Opacity,
               display: "flex",
@@ -220,7 +247,7 @@ export const MyComposition = () => {
           >
             {textNight.map((char, i) => {
               const letterSpring = spring({
-                frame: frame - 1100 - i * 4,
+                frame: frame - 1210 - i * 4,
                 fps,
                 config: { damping: 10 },
               });
@@ -229,9 +256,10 @@ export const MyComposition = () => {
                 <span
                   key={i}
                   style={{
-                    color: "#fef08a", // lunar yellow
-                    textShadow: `0 0 ${moonGlow}px #fef08a`,
-                    WebkitTextStroke: "2px #222",
+                    background: "linear-gradient(135deg, #7c3aed, #a855f7, #c084fc)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    filter: `drop-shadow(0 0 ${moonGlow}px #7c3aed)`,
                     transform: `scale(${letterSpring}) translateY(${letterY}px)`,
                     display: "inline-block",
                     whiteSpace: "pre",
@@ -246,7 +274,7 @@ export const MyComposition = () => {
             {(() => {
               const heartSpring = spring({
                 // Bounce right after the last letter
-                frame: frame - 1100 - (textNight.length * 4) - 10,
+                frame: frame - 1210 - (textNight.length * 4) - 10,
                 fps,
                 config: { damping: 10 },
               });
@@ -267,8 +295,8 @@ export const MyComposition = () => {
         )}
       </div>
 
-      {/* Fairies & Sparkles (Wait 5s after Text / Frame ~1250) */}
-      {frame > 1250 && (
+      {/* Fairies & Sparkles (Wait ~4s after Buenas Noches text) */}
+      {frame > 1330 && (
         <div style={{ position: "absolute", width: "100%", height: "100%", overflow: "hidden", pointerEvents: "none" }}>
 
           {/* Sparkles Behind (zIndex 10) */}
@@ -276,11 +304,12 @@ export const MyComposition = () => {
             { s: "1a" }, { s: "1b" }, { s: "2" }, { s: "1c" }, { s: "1d" }, { s: "2" },
             { s: "1a" }, { s: "1c" }, { s: "1d" }, { s: "2" }
           ].map((item, i) => {
-            const sparkleEntrance = spring({ frame: frame - 1270 - i * 15, fps, config: { damping: 12 } });
+            const sparkleEntrance = spring({ frame: frame - 1350 - i * 15, fps, config: { damping: 12 } });
             // Slower, smoother movement
             const sX = (width / 8) * i + 80 + Math.sin(frame / 60 + i) * 60;
             const sY = height / 2 + Math.cos(frame / 45 + i) * 120 + (i % 2 === 0 ? -100 : 100);
             const sRotate = frame + i * 45;
+            const fireflyGlow = Math.max(0, Math.sin(frame / 10 + i)) * 12; // Pulsating logic
             return (
               <Img
                 key={`sparkle-${i}`}
@@ -294,7 +323,8 @@ export const MyComposition = () => {
                   top: sY,
                   transform: `scale(${sparkleEntrance * (0.5 + (i % 3) * 0.2)}) rotate(${sRotate}deg)`,
                   opacity: sparkleEntrance * 0.8,
-                  zIndex: 10
+                  zIndex: 10,
+                  filter: `drop-shadow(0 0 ${fireflyGlow}px rgba(255, 255, 255, 0.9))`
                 }}
               />
             );
@@ -302,10 +332,11 @@ export const MyComposition = () => {
 
           {/* Fairies in Front (zIndex 20) */}
           {[1, 2, 3, 4, 1, 2, 3, 4].map((f, i) => {
-            const fairyEntrance = spring({ frame: frame - 1270 - i * 20, fps, config: { damping: 14 } });
+            const fairyEntrance = spring({ frame: frame - 1350 - i * 20, fps, config: { damping: 14 } });
             // Slower, smoother movement for fairies
             const fairyX = Math.sin((frame + i * 300) / 100) * 150 + (width / 8) * (i + 1);
             const fairyY = Math.cos((frame + i * 200) / 80) * 80 + height / 3 + (i % 2 === 0 ? 80 : -80);
+            const fireflyGlow = Math.max(0, Math.sin(frame / 12 + i * 3)) * 15; // Pulsating logic for fairies
             return (
               <Img
                 key={`hada-${i}`}
@@ -319,7 +350,8 @@ export const MyComposition = () => {
                   top: fairyY,
                   transform: `scale(${fairyEntrance})`,
                   opacity: fairyEntrance,
-                  zIndex: 20
+                  zIndex: 20,
+                  filter: `drop-shadow(0 0 ${fireflyGlow}px rgba(255, 255, 255, 0.9))`
                 }}
               />
             );

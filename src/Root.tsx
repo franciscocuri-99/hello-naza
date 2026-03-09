@@ -8,13 +8,18 @@ loadFont({
   url: staticFile("CoralPixels-Regular.ttf"),
 });
 
+loadFont({
+  family: "SourceSans3",
+  url: staticFile("source sans 3/SourceSans3-Italic.ttf"),
+});
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
       <Composition
         id="MyComp"
         component={MyComposition}
-        durationInFrames={1500}
+        durationInFrames={1800}
         fps={30}
         width={1280}
         height={720}
