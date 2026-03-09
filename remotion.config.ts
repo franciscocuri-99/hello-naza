@@ -22,6 +22,12 @@ Config.overrideWebpackConfig((currentConfig) => {
         output: {
             ...config.output,
             hashFunction: "xxhash64",
+            hashDigestLength: 16,
+        },
+        snapshot: {
+            ...(config as any).snapshot,
+            managedPaths: [],
+            immutablePaths: [],
         },
     };
 });
