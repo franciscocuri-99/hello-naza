@@ -6,6 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
   interpolate,
+  interpolateColors,
   Easing,
 } from "remotion";
 
@@ -20,12 +21,45 @@ export const MyComposition = () => {
     config: { damping: 12 },
   });
 
-  const text = "Hola Naza ^^".split("");
+  const textOrig = "Hola Naza ^^".split("");
+  const textNew = "¿Cómo estuvo tu día?".split("");
+  const textMiss = "te extrañé un poco hoy...".split("");
+  const textNight = "Buenas noches".split(""); // Icon added later
   const colors = [
     "#e53e3e", "#3182ce", "#ecc94b", "#ed64a6", "transparent",
     "#38a169", "#d69e2e", "#805ad5", "#e53e3e", "transparent",
     "#ecc94b", "#3182ce"
   ];
+  // Bright pastel colors for night text
+  const brightColors = [
+    "#fca5a5", "#93c5fd", "#fde047", "#f9a8d4", "#86efac",
+    "#fcd34d", "#c4b5fd", "#fca5a5", "#fde047", "#93c5fd"
+  ];
+
+  // Transitions after 15s (frame 450)
+  const bgColor = interpolateColors(frame, [450, 650], ["#fefefe", "#0b1021"]);
+  const text1Opacity = interpolate(frame, [430, 460], [1, 0], {
+    extrapolateRight: "clamp",
+    extrapolateLeft: "clamp",
+  });
+  const text2Opacity = interpolate(frame, [650, 680, 830, 860], [0, 1, 1, 0], {
+    extrapolateRight: "clamp",
+    extrapolateLeft: "clamp",
+  });
+  const text3Opacity = interpolate(frame, [860, 890, 1070, 1100], [0, 1, 1, 0], {
+    extrapolateRight: "clamp",
+    extrapolateLeft: "clamp",
+  });
+  const text4Opacity = interpolate(frame, [1100, 1150], [0, 1], {
+    extrapolateRight: "clamp",
+    extrapolateLeft: "clamp",
+  });
+
+  // Moon Glow for text 4
+  const moonGlow = interpolate(frame, [1100, 1200], [0, 25], {
+    extrapolateRight: "clamp",
+    extrapolateLeft: "clamp",
+  });
 
   const flowers = Array.from({ length: 10 }, (_, i) => i + 1);
 
@@ -45,45 +79,254 @@ export const MyComposition = () => {
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#fefefe",
+        backgroundColor: bgColor,
         justifyContent: "center",
         alignItems: "center",
       }}
     >
       <div
         style={{
-          fontFamily: "CoralPixels",
-          fontSize: 100,
-          transform: `scale(${textScale})`,
-          marginBottom: 160,
+          position: "absolute",
+          top: 180,
+          width: "100%",
           display: "flex",
-          flexDirection: "row",
+          justifyContent: "center",
+          alignItems: "center",
         }}
       >
-        {text.map((char, i) => {
-          // Individual letter spring for a playful entrance
-          const letterSpring = spring({
-            frame: frame - i * 3,
-            fps,
-            config: { damping: 10 },
-          });
-          const letterY = interpolate(letterSpring, [0, 1], [50, 0]);
+        {/* Old Text */}
+        <div
+          style={{
+            position: "absolute",
+            fontFamily: "CoralPixels",
+            fontSize: 100,
+            transform: `scale(${textScale})`,
+            opacity: text1Opacity,
+            display: "flex",
+            flexDirection: "row",
+            whiteSpace: "nowrap",
+          }}
+        >
+          {textOrig.map((char, i) => {
+            const letterSpring = spring({
+              frame: frame - i * 3,
+              fps,
+              config: { damping: 10 },
+            });
+            const letterY = interpolate(letterSpring, [0, 1], [50, 0]);
+            return (
+              <span
+                key={i}
+                style={{
+                  color: colors[i % 12] || "#333",
+                  transform: `scale(${letterSpring}) translateY(${letterY}px)`,
+                  display: "inline-block",
+                  whiteSpace: "pre",
+                }}
+              >
+                {char}
+              </span>
+            );
+          })}
+        </div>
 
-          return (
-            <span
-              key={i}
-              style={{
-                color: colors[i] || "#333",
-                transform: `scale(${letterSpring}) translateY(${letterY}px)`,
-                display: "inline-block",
-                whiteSpace: "pre",
-              }}
-            >
-              {char}
-            </span>
-          );
-        })}
+        {/* New Text 1 */}
+        {frame > 640 && frame < 870 && (
+          <div
+            style={{
+              position: "absolute",
+              fontFamily: "CoralPixels",
+              fontSize: 60,
+              opacity: text2Opacity,
+              display: "flex",
+              flexDirection: "row",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {textNew.map((char, i) => {
+              const letterSpring = spring({
+                frame: frame - 650 - i * 2,
+                fps,
+                config: { damping: 12 },
+              });
+              const letterY = interpolate(letterSpring, [0, 1], [30, 0]);
+              return (
+                <span
+                  key={i}
+                  style={{
+                    color: brightColors[i % brightColors.length],
+                    transform: `scale(${letterSpring}) translateY(${letterY}px)`,
+                    display: "inline-block",
+                    whiteSpace: "pre",
+                    WebkitTextStroke: "2px #1e1e1e", // High contrast stroke
+                    textShadow: "1px 1px 6px rgba(0,0,0,0.8)"
+                  }}
+                >
+                  {char}
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {/* New Text 2 */}
+        {frame > 850 && frame < 1110 && (
+          <div
+            style={{
+              position: "absolute",
+              fontFamily: "CoralPixels",
+              fontSize: 50,
+              opacity: text3Opacity,
+              display: "flex",
+              flexDirection: "row",
+              whiteSpace: "nowrap",
+              color: "#e2e8f0",
+              fontWeight: "normal",
+            }}
+          >
+            {textMiss.map((char, i) => {
+              const letterY = interpolate(text3Opacity, [0, 1], [10, 0]);
+              return (
+                <span
+                  key={i}
+                  style={{
+                    transform: `translateY(${letterY}px)`,
+                    display: "inline-block",
+                    whiteSpace: "pre",
+                    WebkitTextStroke: "1px #111", // Add stroke here too
+                    textShadow: "1px 1px 4px rgba(0,0,0,0.8)"
+                  }}
+                >
+                  {char}
+                </span>
+              );
+            })}
+          </div>
+        )}
+
+        {/* New Text 3 (Buenas Noches + Heart) */}
+        {frame > 1080 && (
+          <div
+            style={{
+              position: "absolute",
+              fontFamily: "CoralPixels",
+              fontSize: 80,
+              opacity: text4Opacity,
+              display: "flex",
+              flexDirection: "row",
+              whiteSpace: "nowrap",
+              alignItems: "center"
+            }}
+          >
+            {textNight.map((char, i) => {
+              const letterSpring = spring({
+                frame: frame - 1100 - i * 4,
+                fps,
+                config: { damping: 10 },
+              });
+              const letterY = interpolate(letterSpring, [0, 1], [40, 0]);
+              return (
+                <span
+                  key={i}
+                  style={{
+                    color: "#fef08a", // lunar yellow
+                    textShadow: `0 0 ${moonGlow}px #fef08a`,
+                    WebkitTextStroke: "2px #222",
+                    transform: `scale(${letterSpring}) translateY(${letterY}px)`,
+                    display: "inline-block",
+                    whiteSpace: "pre",
+                  }}
+                >
+                  {char}
+                </span>
+              );
+            })}
+
+            {/* Custom Heart added right after text */}
+            {(() => {
+              const heartSpring = spring({
+                // Bounce right after the last letter
+                frame: frame - 1100 - (textNight.length * 4) - 10,
+                fps,
+                config: { damping: 10 },
+              });
+              return (
+                <Img
+                  src={staticFile(`corazon_brillo.png`)}
+                  style={{
+                    width: 60,
+                    height: 60,
+                    marginLeft: 15, // Space after the 's' in 'noches'
+                    objectFit: "contain",
+                    transform: `scale(${heartSpring})`,
+                  }}
+                />
+              )
+            })()}
+          </div>
+        )}
       </div>
+
+      {/* Fairies & Sparkles (Wait 5s after Text / Frame ~1250) */}
+      {frame > 1250 && (
+        <div style={{ position: "absolute", width: "100%", height: "100%", overflow: "hidden", pointerEvents: "none" }}>
+
+          {/* Sparkles Behind (zIndex 10) */}
+          {[
+            { s: "1a" }, { s: "1b" }, { s: "2" }, { s: "1c" }, { s: "1d" }, { s: "2" },
+            { s: "1a" }, { s: "1c" }, { s: "1d" }, { s: "2" }
+          ].map((item, i) => {
+            const sparkleEntrance = spring({ frame: frame - 1270 - i * 15, fps, config: { damping: 12 } });
+            // Slower, smoother movement
+            const sX = (width / 8) * i + 80 + Math.sin(frame / 60 + i) * 60;
+            const sY = height / 2 + Math.cos(frame / 45 + i) * 120 + (i % 2 === 0 ? -100 : 100);
+            const sRotate = frame + i * 45;
+            return (
+              <Img
+                key={`sparkle-${i}`}
+                src={staticFile(`sparkle_${item.s}.png`)}
+                style={{
+                  position: "absolute",
+                  width: 25, // Smaller sparkles
+                  height: 25,
+                  objectFit: "contain",
+                  left: sX,
+                  top: sY,
+                  transform: `scale(${sparkleEntrance * (0.5 + (i % 3) * 0.2)}) rotate(${sRotate}deg)`,
+                  opacity: sparkleEntrance * 0.8,
+                  zIndex: 10
+                }}
+              />
+            );
+          })}
+
+          {/* Fairies in Front (zIndex 20) */}
+          {[1, 2, 3, 4, 1, 2, 3, 4].map((f, i) => {
+            const fairyEntrance = spring({ frame: frame - 1270 - i * 20, fps, config: { damping: 14 } });
+            // Slower, smoother movement for fairies
+            const fairyX = Math.sin((frame + i * 300) / 100) * 150 + (width / 8) * (i + 1);
+            const fairyY = Math.cos((frame + i * 200) / 80) * 80 + height / 3 + (i % 2 === 0 ? 80 : -80);
+            return (
+              <Img
+                key={`hada-${i}`}
+                src={staticFile(`hada_${f}.png`)}
+                style={{
+                  position: "absolute",
+                  width: 55, // Smaller fairies
+                  height: 55,
+                  objectFit: "contain",
+                  left: fairyX,
+                  top: fairyY,
+                  transform: `scale(${fairyEntrance})`,
+                  opacity: fairyEntrance,
+                  zIndex: 20
+                }}
+              />
+            );
+          })}
+
+        </div>
+      )}
 
       {/* The Leaf */}
       <Img
@@ -144,6 +387,26 @@ export const MyComposition = () => {
 
           const totalRotation = windRotation + ambientWind;
 
+          // Wither animation after frame 450
+          const witherFrame = 450 + i * 8; // stagger
+          const witherProgress = interpolate(frame, [witherFrame, witherFrame + 150], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.inOut(Easing.ease),
+          });
+
+          const witherScaleY = interpolate(witherProgress, [0, 1], [1, 0.4]);
+          const witherScaleX = interpolate(witherProgress, [0, 1], [1, 0.8]);
+          const witherRot = interpolate(witherProgress, [0, 1], [0, 75]); // droop fully
+          const witherBrightness = interpolate(witherProgress, [0, 1], [1, 0.35]);
+
+          // Evaporate animation
+          const evaporateFrame = witherFrame + 100; // starts well into wither
+          const evaporateOpacity = interpolate(frame, [evaporateFrame, evaporateFrame + 100], [1, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          });
+
           return (
             <Img
               key={f}
@@ -152,8 +415,10 @@ export const MyComposition = () => {
                 width: 100,
                 height: 100,
                 objectFit: "contain",
-                transformOrigin: "bottom center", // Bend from the stem
-                transform: `scale(${entrance}) translateY(${yOffset}px) rotate(${totalRotation}deg)`,
+                transformOrigin: "bottom center",
+                filter: `brightness(${witherBrightness})`,
+                opacity: evaporateOpacity,
+                transform: `scale(${entrance}) scale(${witherScaleX}, ${witherScaleY}) translateY(${yOffset}px) rotate(${totalRotation + witherRot}deg)`,
               }}
             />
           );
